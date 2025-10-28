@@ -1,0 +1,10 @@
+cd sandbox
+date > Task_1
+uname -a > Task_2
+ps -ef > Task_3
+
+tar -cf MyArch.tar Task_1 Task_2 Task_3
+gzip MyArch.tar
+ls > List
+tar -rf MyArch.tar List
+gzip MyArch.tar

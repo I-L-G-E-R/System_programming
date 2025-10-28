@@ -3,17 +3,18 @@ format ELF64
 public _start
 
 section '.bss' writable
-    S db 'AMVtdiYVETHnNhuYwnWDVBqL'
-    rev_S db 24 dup ?
+    S db 'FbsokKqcURDycPFLeXnlZEXWllfrioUStB'
+    S_size = $ - S
+    rev_S db S_size dup ?
 
-    N=66
-    M=6
-    K=11
+    N=406
+    M=14
+    K=29
     matrix db (M*2+1)*K dup ?
 
 
 section '.data'
-    symbol equ '+'
+    symbol equ '*'
     D = 1+8*N
 
     sqrt_D = 1
@@ -25,7 +26,7 @@ section '.data'
 
     out_begin db (3*ind+6)*2 dup ?
 
-    N4=5277616985
+    N4=4731757613
     result db 16 dup ?  ; буфер для результата
 
 
@@ -36,24 +37,24 @@ _start:
 ;task1
 ;=================================================
 
-    mov rsi, S + 23
-    mov rdi, rev_S
-    mov rcx, 24
+    mov rsi, S + S_size - 1 ;адрес, откуда мы берём буквы
+    mov rdi, rev_S ;адрес, куда мы записываем буквы
+    mov rcx, S_size
 
 .reverse_loop:
-    mov al, [rsi]
-    mov [rdi], al
+    mov al, byte [rsi]
+    mov byte [rdi], al
     dec rsi
     inc rdi
     dec rcx
     jnz .reverse_loop
 
-    mov byte [rev_S + 24], 0xA
+    mov byte [rdi], 0xA  ; добавляем перевод строки
 
     mov rax, 1           ; sys_write
     mov rdi, 1           ; stdout
     mov rsi, rev_S       ; buffer
-    mov rdx, 25          ; size (24 символов + \n)
+    mov rdx, S_size + 1  ; size (символы + \n)
     syscall
 
 ;=================================================
@@ -149,6 +150,13 @@ _start:
 ;task4
 ;=================================================
 
+    ; Сначала выводим перевод строки, чтобы отделить от предыдущего вывода
+    mov rax, 1           ; sys_write
+    mov rdi, 1           ; stdout
+    mov rsi, newline     ; buffer
+    mov rdx, 1           ; размер
+    syscall
+
     mov rax, N4        ; загружаем число в rax
     xor rbx, rbx        ; обнуляем сумму (rbx)
 
@@ -170,7 +178,7 @@ _start:
 
 .convert_loop:
     dec rdi
-    xor rdx, rdx //rdx - остаток, rax - делимое и частное, rcx - делитель
+    xor rdx, rdx ;rdx - остаток, rax - делимое и частное, rcx - делитель
     div rcx
     add dl, '0'         ; преобразуем цифру в символ
     mov [rdi], dl
@@ -187,8 +195,12 @@ _start:
     mov rdi, 1          ; stdout
     syscall
 
-
-
+    ; Добавляем перевод строки после вывода результата
+    mov rax, 1          ; sys_write
+    mov rdi, 1          ; stdout
+    mov rsi, newline    ; buffer
+    mov rdx, 1          ; размер
+    syscall
 
 ;=================================================
 ;exit
@@ -197,3 +209,6 @@ _start:
     mov rax, 60          ; sys_exit
     xor rdi, rdi         ; exit code 0
     syscall
+
+section '.data'
+    newline db 0xA       ; отдельная переменная для перевода строки

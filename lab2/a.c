@@ -11,7 +11,7 @@ int sum_of_digits(long long n) {
 }
 
 int main() {
-    long long N = 123456789;
+    long long N = 4731757613;
     int result = sum_of_digits(N);
     printf("Sum of digits: %d\n", result);
     return 0;
